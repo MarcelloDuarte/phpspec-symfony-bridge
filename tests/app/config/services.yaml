@@ -10,3 +10,13 @@ services:
   App\Booking\ConfirmationSender:
     class: App\Booking\HttpConfirmationSender
     arguments: ['%env(CONFIRMATIONS_URL)%']
+
+when@test:
+  services:
+    _defaults:
+      autowire: true
+      autoconfigure: true
+      public: true
+
+    App\Booking\ConfirmationSender:
+      class: App\Booking\RecordedConfirmations

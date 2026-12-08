@@ -29,7 +29,7 @@ final readonly class ServiceResolver implements ParameterResolver
 
         if ($service === null && $replace === null && $autowire === null) {
             return $this->app->settings->resolveServices === 'by_type' && $integration && $class !== null && $this->app->container()->has($class)
-                ? $this->app->get($class)
+                ? $this->app->follow($class)
                 : null;
         }
 
@@ -70,7 +70,7 @@ final readonly class ServiceResolver implements ParameterResolver
             throw new LogicException(sprintf('The container has no service "%s"%s.', $id, $ids === [] ? '' : sprintf('; the nearest is "%s"', $ids[0])));
         }
 
-        return $container->get($id);
+        return $this->app->follow($id);
     }
 
     /**

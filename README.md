@@ -198,7 +198,10 @@ it('stores the booking', function (#[Service] BookingRepository $bookings) {
 });
 ```
 
-Services are resolved for each example from the current kernel, so never hold one across examples.
+Services are resolved for each example. The kernel reboots between requests, so what you're handed is a proxy that
+always reaches the service of the kernel running when you use it. An in-memory transport, for example, shows what the
+latest request sent, not what the first kernel saw. This needs PHP 8.4's lazy objects; on PHP 8.3 you get the
+service of the kernel that was running when the example started.
 
 If the container has no such service, the example fails and names the id and the nearest match. Symfony inlines or
 removes a private service that only one service uses, or that nothing uses, so the test container doesn't have it.
@@ -253,7 +256,7 @@ it('accepts a partner booking', function (#[Autowire] SignedRequests $requests) 
 - **Constructor arguments** come from the test container, or from the extension's own services (the browser and the
   database helper). Symfony's own `#[Autowire]` attribute works on its arguments.
 - **Helpers are never registered** in your application's container.
-- **One instance per example**, built from the current kernel.
+- **One instance per example.** The services it's given follow kernel reboots, as `#[Service]` values do.
 - **Never the subject.** `#[Autowire]` is for helpers. An integration spec reaches the code it specifies through an
   endpoint or `#[Service]`. A unit spec builds it with `new`.
 

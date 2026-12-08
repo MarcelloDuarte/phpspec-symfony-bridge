@@ -5,6 +5,8 @@ namespace PhpSpec\Symfony;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
+use ReflectionClass;
+use WeakMap;
 use Psr\Cache\CacheItemPoolInterface;
 use PhpSpec\Symfony\Database\Database;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -32,6 +34,9 @@ final class App
     /** @var array<string, object> the services replaced for the current example, by id */
     private array $replacements = [];
 
+    /** @var WeakMap<object, array{ReflectionClass<object>, string}> the services handed out that follow the kernel */
+    private WeakMap $following;
+
     /** The spec file whose example (or seed) is running, which decides whether the kernel may boot. */
     private ?string $running = null;
 
@@ -40,6 +45,7 @@ final class App
     public function __construct(public readonly Settings $settings)
     {
         $this->reboot = $settings->rebootBetweenRequests;
+        $this->following = new WeakMap();
         $this->database = new Database($this, $settings);
     }
 
@@ -95,6 +101,31 @@ final class App
     }
 
     /**
+     * The service $id as something that holds it may keep: a proxy that reaches the service of the kernel running when
+     * it is used, however many times the kernel reboots. A service held as it is would answer from the kernel that made
+     * it: an in-memory transport would miss what the next kernel sent.
+     *
+     * Needs PHP 8.4's lazy objects; on PHP 8.3, and for a class PHP cannot make lazy, the service itself.
+     */
+    public function follow(string $id): object
+    {
+        $service = $this->get($id);
+        if (!method_exists(ReflectionClass::class, 'newLazyProxy')) {
+            return $service;
+        }
+
+        $class = new ReflectionClass($service);
+        if ($class->isInternal()) {
+            return $service;
+        }
+
+        $proxy = $class->newLazyProxy(fn(): object => $this->get($id));
+        $this->following[$proxy] = [$class, $id];
+
+        return $proxy;
+    }
+
+    /**
      * The browser in use, made on first use on the kernel already running, if one is: what a helper built from that
      * kernel's services keeps working for the first request.
      */
@@ -139,9 +170,7 @@ final class App
         $client = $this->client();
 
         if ($this->requested && $this->reboot) {
-            $this->kernel?->shutdown();
-            $this->kernel?->boot();
-            $this->applyReplacements();
+            $this->reboot();
         }
         $this->requested = true;
 
@@ -151,6 +180,7 @@ final class App
     public function shutdown(): void
     {
         $this->kernel?->shutdown();
+        $this->unfollow();
         $this->kernel = null;
         $this->client = null;
         $this->requested = false;
@@ -171,9 +201,7 @@ final class App
             $this->container()->set($id, $service);
         } catch (InvalidArgumentException) {
             // Already made by this kernel: a fresh one makes it from the replacement.
-            $this->kernel->shutdown();
-            $this->kernel->boot();
-            $this->applyReplacements();
+            $this->reboot();
         }
     }
 
@@ -219,6 +247,26 @@ final class App
     {
         if ($this->settings->unitOnly() || ($this->running !== null && !$this->settings->isIntegration($this->running))) {
             throw new LogicException(sprintf('The kernel was booted from a unit spec. Move this example to a *%s file.', $this->settings->integrationSuffix));
+        }
+    }
+
+    private function reboot(): void
+    {
+        $this->kernel?->shutdown();
+        $this->unfollow();
+        $this->kernel?->boot();
+        $this->applyReplacements();
+    }
+
+    /**
+     * Makes every service handed out lazy again, so each reaches the next kernel's on its next use.
+     */
+    private function unfollow(): void
+    {
+        foreach ($this->following as $proxy => [$class, $id]) {
+            if (!$class->isUninitializedLazyObject($proxy)) {
+                $class->resetAsLazyProxy($proxy, fn(): object => $this->get($id), ReflectionClass::SKIP_DESTRUCTOR);
+            }
         }
     }
 

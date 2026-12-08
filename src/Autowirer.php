@@ -34,7 +34,7 @@ final readonly class Autowirer
     {
         $symfony = ($parameter->getAttributes(SymfonyAutowire::class)[0] ?? null)?->newInstance();
         if ($symfony !== null) {
-            return $symfony->value instanceof Reference ? $this->app->get((string) $symfony->value) : $this->resolved($symfony->value);
+            return $symfony->value instanceof Reference ? $this->app->follow((string) $symfony->value) : $this->resolved($symfony->value);
         }
 
         $type = $parameter->getType();
@@ -48,7 +48,7 @@ final readonly class Autowirer
                 return $this->app;
             }
             if ($this->app->container()->has($name)) {
-                return $this->app->get($name);
+                return $this->app->follow($name);
             }
             if ((new ReflectionClass($name))->isInstantiable()) {
                 return $this->build($name);

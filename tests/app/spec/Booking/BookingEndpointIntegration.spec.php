@@ -1,6 +1,7 @@
 <?php
 
 use App\Booking\ConfirmationSender;
+use App\Booking\RecordedConfirmations;
 use App\Entity\Booking;
 use App\Entity\Event;
 use App\Repository\BookingRepository;
@@ -57,6 +58,22 @@ describe('POST /events/{id}/bookings', function () {
         get('/events/7');
 
         expect(app()->em())->toBe($em);
+    });
+
+    it('keeps the services a helper holds on the kernel that answers, across reboots', function (#[Autowire] Bookings $helper) {
+        $helper->book(7, 1, 'ref-a');
+        $helper->book(7, 2, 'ref-b');
+
+        expect($helper->seatsLeft(7))->toBe(97);
+        expect($helper->confirmed())->toBe(['ref-b']);
+    });
+
+    it('keeps a #[Service] on the kernel that answers, across reboots', function (#[Service] BookingRepository $bookings, #[Service] ConfirmationSender $sender) {
+        post('/events/7/bookings', ['json' => ['seats' => 1, 'reference' => 'ref-c']]);
+        post('/events/7/bookings', ['json' => ['seats' => 1, 'reference' => 'ref-d']]);
+
+        expect($bookings->byReference('ref-d')?->seats())->toBe(1);
+        expect($sender instanceof RecordedConfirmations ? $sender->sent() : null)->toBe(['ref-d']);
     });
 
     it('reads ids rather than assuming them', function () {
