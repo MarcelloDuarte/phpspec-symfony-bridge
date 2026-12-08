@@ -119,7 +119,7 @@ final class App
             return $service;
         }
 
-        $proxy = $class->newLazyProxy(fn(): object => $this->get($id));
+        $proxy = $class->newLazyProxy(fn(): object => $this->real($id));
         $this->following[$proxy] = [$class, $id];
 
         return $proxy;
@@ -265,9 +265,21 @@ final class App
     {
         foreach ($this->following as $proxy => [$class, $id]) {
             if (!$class->isUninitializedLazyObject($proxy)) {
-                $class->resetAsLazyProxy($proxy, fn(): object => $this->get($id), ReflectionClass::SKIP_DESTRUCTOR);
+                $class->resetAsLazyProxy($proxy, fn(): object => $this->real($id), ReflectionClass::SKIP_DESTRUCTOR);
             }
         }
+    }
+
+    /**
+     * The service $id, made if the container made it lazy (Doctrine's entity manager is): a lazy proxy stands in for
+     * an object that is already real.
+     */
+    private function real(string $id): object
+    {
+        $service = $this->get($id);
+        $class = new ReflectionClass($service);
+
+        return $class->isUninitializedLazyObject($service) ? $class->initializeLazyObject($service) : $service;
     }
 
     private function applyReplacements(): void

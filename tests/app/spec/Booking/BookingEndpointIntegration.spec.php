@@ -61,6 +61,8 @@ describe('POST /events/{id}/bookings', function () {
     });
 
     it('keeps the services a helper holds on the kernel that answers, across reboots', function (#[Autowire] Bookings $helper) {
+        expect($helper->seatsLeft(7))->toBe(100);
+
         $helper->book(7, 1, 'ref-a');
         $helper->book(7, 2, 'ref-b');
 
