@@ -1,6 +1,6 @@
 <?php
 
-namespace Symfony\Bridge\PhpSpec\Attribute;
+namespace PhpSpec\Symfony\Attribute;
 
 use Attribute;
 

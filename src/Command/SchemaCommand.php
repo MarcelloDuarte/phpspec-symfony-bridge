@@ -1,9 +1,9 @@
 <?php
 
-namespace Symfony\Bridge\PhpSpec\Command;
+namespace PhpSpec\Symfony\Command;
 
 use PhpSpec\Extensions\CommandExtension;
-use Symfony\Bridge\PhpSpec\App;
+use PhpSpec\Symfony\App;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 

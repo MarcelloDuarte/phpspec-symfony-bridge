@@ -1,6 +1,6 @@
 <?php
 
-use Symfony\Bridge\PhpSpec\Settings;
+use PhpSpec\Symfony\Settings;
 
 describe(Settings::class, function () {
     it('fills in every default the measurements chose', function () {

@@ -1,7 +1,7 @@
 <?php
 
 // Builds the test cache once, before the --parallel workers start: the container, and the Doctrine proxies that
-// auto_generate_proxy_classes: FILE_NOT_EXISTS then never rewrites. Run by Symfony\Bridge\PhpSpec\CacheWarmer.
+// auto_generate_proxy_classes: FILE_NOT_EXISTS then never rewrites. Run by PhpSpec\Symfony\CacheWarmer.
 //
 // A kernel without debug never checks its container is fresh, so this does, once per run: a cache older than the
 // project's config, code or environment files is cleared first.

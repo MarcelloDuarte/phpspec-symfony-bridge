@@ -1,11 +1,11 @@
 <?php
 
-namespace Symfony\Bridge\PhpSpec;
+namespace PhpSpec\Symfony;
 
 use PhpSpec\Browser\BrowserRegistry;
 use PhpSpec\Extensions\Extension as PhpSpecExtension;
 use PhpSpec\Extensions\Registrar;
-use Symfony\Bridge\PhpSpec\Command\SchemaCommand;
+use PhpSpec\Symfony\Command\SchemaCommand;
 use Symfony\Component\Dotenv\Dotenv;
 
 /**

@@ -1,4 +1,4 @@
-# Symfony PhpSpec Bridge
+# phpspec Symfony bridge
 
 Write the specs of a Symfony + Doctrine application with phpspec 9 and get a fast, isolated suite by default.
 You don't write any support code for it.
@@ -25,7 +25,7 @@ gives the numbers.
 ## Installation
 
 ```bash
-composer require --dev symfony/phpspec-bridge
+composer require --dev phpspec/symfony-bridge
 ```
 
 ```yaml
@@ -158,7 +158,7 @@ Like `KernelBrowser`, the kernel reboots between requests. To keep one kernel ac
 For the times you need the kernel directly:
 
 ```php
-use function Symfony\Bridge\PhpSpec\app;
+use function PhpSpec\Symfony\app;
 
 app()->kernel();
 app()->container();          // the test container: private services included
@@ -347,7 +347,7 @@ resets were 40% of worker time. A rollback doesn't restore counters either. So:
 - **rows the application creates** have their ids read, never assumed.
 
 ```php
-use function Symfony\Bridge\PhpSpec\{id, latest, earliest, insert};
+use function PhpSpec\Symfony\{id, latest, earliest, insert};
 
 insert(Event::class, ['id' => 7, 'name' => 'PHP Day', 'seatsLeft' => 100]);
 

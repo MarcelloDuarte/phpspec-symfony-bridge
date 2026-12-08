@@ -1,12 +1,12 @@
 <?php
 
-namespace Symfony\Bridge\PhpSpec;
+namespace PhpSpec\Symfony;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Psr\Cache\CacheItemPoolInterface;
-use Symfony\Bridge\PhpSpec\Database\Database;
+use PhpSpec\Symfony\Database\Database;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
@@ -45,7 +45,7 @@ final class App
 
     public static function current(): self
     {
-        return self::$current ?? throw new LogicException('The Symfony bridge is not loaded: install symfony/phpspec-bridge, or list Symfony\Bridge\PhpSpec\Extension under "extensions: load" in phpspec.yml.');
+        return self::$current ?? throw new LogicException('The Symfony bridge is not loaded: install phpspec/symfony-bridge, or list PhpSpec\Symfony\Extension under "extensions: load" in phpspec.yml.');
     }
 
     public static function use(self $app): void

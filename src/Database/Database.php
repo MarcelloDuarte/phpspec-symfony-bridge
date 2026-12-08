@@ -1,6 +1,6 @@
 <?php
 
-namespace Symfony\Bridge\PhpSpec\Database;
+namespace PhpSpec\Symfony\Database;
 
 use Closure;
 use DAMA\DoctrineTestBundle\Doctrine\DBAL\StaticDriver;
@@ -11,8 +11,8 @@ use LogicException;
 use PDO;
 use ReflectionFunction;
 use RuntimeException;
-use Symfony\Bridge\PhpSpec\App;
-use Symfony\Bridge\PhpSpec\Settings;
+use PhpSpec\Symfony\App;
+use PhpSpec\Symfony\Settings;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;

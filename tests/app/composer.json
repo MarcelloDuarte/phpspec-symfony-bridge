@@ -1,5 +1,5 @@
 {
-    "name": "symfony/phpspec-bridge-sample-app",
+    "name": "phpspec/symfony-bridge-sample-app",
     "description": "The bridge's acceptance suite: a small Symfony app specified with phpspec",
     "type": "project",
     "license": "MIT",
@@ -14,8 +14,8 @@
         "symfony/yaml": "^7.4"
     },
     "require-dev": {
-        "symfony/phpspec-bridge": "*@dev",
-        "phpspec/phpspec": "dev-bridge-poc as 9.1.0",
+        "phpspec/symfony-bridge": "*@dev",
+        "phpspec/phpspec": "dev-main as 9.1.0",
         "dama/doctrine-test-bundle": "^8.2",
         "symfony/browser-kit": "^7.4"
     },

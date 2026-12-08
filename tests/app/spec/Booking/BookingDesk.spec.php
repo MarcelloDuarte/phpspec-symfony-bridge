@@ -7,11 +7,11 @@ use App\Entity\Booking;
 use App\Entity\Event;
 use App\Repository\BookingRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bridge\PhpSpec\Attribute\Service;
-use Symfony\Bridge\PhpSpec\Autowirer;
-use Symfony\Bridge\PhpSpec\ServiceResolver;
+use PhpSpec\Symfony\Attribute\Service;
+use PhpSpec\Symfony\Autowirer;
+use PhpSpec\Symfony\ServiceResolver;
 
-use function Symfony\Bridge\PhpSpec\app;
+use function PhpSpec\Symfony\app;
 
 // A unit spec: the class is built with new, every collaborator is a double, and nothing boots a kernel.
 describe(BookingDesk::class, function () {

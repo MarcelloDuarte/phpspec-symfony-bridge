@@ -3,7 +3,7 @@
 use App\Entity\Event;
 use Doctrine\DBAL\DriverManager;
 
-use function Symfony\Bridge\PhpSpec\{app, insert, isolation};
+use function PhpSpec\Symfony\{app, insert, isolation};
 
 // What a rolled-back transaction cannot hold: a second connection sees only what was committed.
 describe('a second connection', function () {

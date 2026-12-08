@@ -1,6 +1,6 @@
 <?php
 
-namespace Symfony\Bridge\PhpSpec;
+namespace PhpSpec\Symfony;
 
 use Closure;
 use Doctrine\ORM\Mapping\ClassMetadata;

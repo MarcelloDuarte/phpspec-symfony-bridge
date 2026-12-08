@@ -1,14 +1,14 @@
 <?php
 
-namespace Symfony\Bridge\PhpSpec;
+namespace PhpSpec\Symfony;
 
 use LogicException;
 use PhpSpec\Extensions\ParameterResolver;
 use ReflectionNamedType;
 use ReflectionParameter;
-use Symfony\Bridge\PhpSpec\Attribute\Autowire;
-use Symfony\Bridge\PhpSpec\Attribute\Replace;
-use Symfony\Bridge\PhpSpec\Attribute\Service;
+use PhpSpec\Symfony\Attribute\Autowire;
+use PhpSpec\Symfony\Attribute\Replace;
+use PhpSpec\Symfony\Attribute\Service;
 
 /**
  * Hands #[Service], #[Replace] and #[Autowire] parameters of an integration spec what they ask for, and leaves every

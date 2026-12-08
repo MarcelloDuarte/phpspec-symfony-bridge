@@ -5,11 +5,11 @@ use App\Entity\Booking;
 use App\Entity\Event;
 use App\Repository\BookingRepository;
 use Spec\Support\Bookings;
-use Symfony\Bridge\PhpSpec\Attribute\Autowire;
-use Symfony\Bridge\PhpSpec\Attribute\Replace;
-use Symfony\Bridge\PhpSpec\Attribute\Service;
+use PhpSpec\Symfony\Attribute\Autowire;
+use PhpSpec\Symfony\Attribute\Replace;
+use PhpSpec\Symfony\Attribute\Service;
 
-use function Symfony\Bridge\PhpSpec\{app, id, insert, latest, seed};
+use function PhpSpec\Symfony\{app, id, insert, latest, seed};
 
 describe('POST /events/{id}/bookings', function () {
     seed(fn () => insert(Event::class, ['id' => 7, 'name' => 'PHP Day', 'seatsLeft' => 100]));

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f75b630101de05d590f5b2e13d5acd10",
+    "content-hash": "a34de94e587db853ef41430437da06a5",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -4145,11 +4145,11 @@
         },
         {
             "name": "phpspec/phpspec",
-            "version": "dev-bridge-poc",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "../../../phpspec",
-                "reference": "3c829335234c166f823788c4ee7a988b5916f1ea"
+                "reference": "eb0733b877bb4f9abe374f7b79f2b8870777c7d5"
             },
             "require": {
                 "cucumber/gherkin": "^39.0",
@@ -4248,6 +4248,56 @@
                 "testing",
                 "tests"
             ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "phpspec/symfony-bridge",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../..",
+                "reference": "a3324e0a3f7db04475c376106f4289c1024e760c"
+            },
+            "require": {
+                "dama/doctrine-test-bundle": "^8.2",
+                "doctrine/doctrine-bundle": "^2.11",
+                "doctrine/orm": "^2.20 || ^3.3",
+                "php": ">=8.3",
+                "phpspec/phpspec": "^9.1",
+                "symfony/browser-kit": "^7.4 || ^8.0",
+                "symfony/dotenv": "^7.4 || ^8.0",
+                "symfony/filesystem": "^7.4 || ^8.0",
+                "symfony/framework-bundle": "^7.4 || ^8.0"
+            },
+            "require-dev": {
+                "phpspec/phpspec": "dev-main as 9.1.0"
+            },
+            "bin": [
+                "bin/phpspec-symfony-bench"
+            ],
+            "type": "library",
+            "extra": {
+                "phpspec": {
+                    "extensions": [
+                        "PhpSpec\\Symfony\\Extension"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "PhpSpec\\Symfony\\": "src/"
+                },
+                "files": [
+                    "src/functions.php"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Fast, isolated phpspec specs for Symfony and Doctrine applications",
             "transport-options": {
                 "symlink": true,
                 "relative": true
@@ -4398,59 +4448,12 @@
             ],
             "time": "2026-10-28T08:03:22+00:00",
             "published-time": "2026-11-28T12:12:04+00:00"
-        },
-        {
-            "name": "symfony/phpspec-bridge",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "../..",
-                "reference": "81babdd1b3bb56f6f14d03d2334c57bb4e1216af"
-            },
-            "require": {
-                "dama/doctrine-test-bundle": "^8.2",
-                "doctrine/doctrine-bundle": "^2.11",
-                "doctrine/orm": "^2.20 || ^3.3",
-                "php": ">=8.3",
-                "phpspec/phpspec": "^9.1",
-                "symfony/browser-kit": "^7.4 || ^8.0",
-                "symfony/dotenv": "^7.4 || ^8.0",
-                "symfony/filesystem": "^7.4 || ^8.0",
-                "symfony/framework-bundle": "^7.4 || ^8.0"
-            },
-            "require-dev": {
-                "phpspec/phpspec": "dev-bridge-poc as 9.1.0"
-            },
-            "type": "library",
-            "extra": {
-                "phpspec": {
-                    "extensions": [
-                        "Symfony\\Bridge\\PhpSpec\\Extension"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Symfony\\Bridge\\PhpSpec\\": "src/"
-                },
-                "files": [
-                    "src/functions.php"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "description": "Fast, isolated phpspec specs for Symfony and Doctrine applications",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
         }
     ],
     "aliases": [
         {
             "package": "phpspec/phpspec",
-            "version": "dev-bridge-poc",
+            "version": "dev-main",
             "alias": "9.1.0",
             "alias_normalized": "9.1.0.0"
         }
@@ -4458,7 +4461,7 @@
     "minimum-stability": "dev",
     "stability-flags": {
         "phpspec/phpspec": 20,
-        "symfony/phpspec-bridge": 20
+        "phpspec/symfony-bridge": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
