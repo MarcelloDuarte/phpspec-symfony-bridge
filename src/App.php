@@ -95,11 +95,18 @@ final class App
     }
 
     /**
-     * The browser in use, made on first use.
+     * The browser in use, made on first use on the kernel already running, if one is: what a helper built from that
+     * kernel's services keeps working for the first request.
      */
     public function client(): KernelBrowser
     {
-        return $this->client ??= $this->newClient();
+        if ($this->client === null) {
+            $this->client = $this->kernel()->getContainer()->get('test.client');
+            // The bridge reboots the kernel itself, so the replacements are set again after every boot.
+            $this->client->disableReboot();
+        }
+
+        return $this->client;
     }
 
     /**
@@ -110,12 +117,10 @@ final class App
     public function newClient(array $server = []): KernelBrowser
     {
         $this->shutdown();
-        $client = $this->kernel()->getContainer()->get('test.client');
-        // The bridge reboots the kernel itself, so the replacements are set again after every boot.
-        $client->disableReboot();
+        $client = $this->client();
         $client->setServerParameters($server);
 
-        return $this->client = $client;
+        return $client;
     }
 
     /**

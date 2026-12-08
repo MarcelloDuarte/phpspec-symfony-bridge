@@ -17,8 +17,8 @@ Every default comes from measuring a real suite: about 2,600 examples with a 100
 runner. That suite went from 123 s to 69 s with nothing but the defaults below. [Why the defaults](#why-the-defaults)
 gives the numbers.
 
-> **Status: in development.** Everything below is implemented except the bench. The bridge needs phpspec's
-> `extension-points` branch, listed under [What this needs from phpspec](#what-this-needs-from-phpspec).
+> **Status: in development.** Everything below is implemented, and a 2,700-example Symfony suite runs on it. The
+> bridge needs phpspec 9.1, which isn't released yet; see [What this needs from phpspec](#what-this-needs-from-phpspec).
 
 ---
 
@@ -165,7 +165,7 @@ app()->container();          // the test container: private services included
 app()->get(EventRepository::class);
 app()->em();
 app()->connection();
-app()->client();             // the current KernelBrowser
+app()->client();             // the current KernelBrowser, on the kernel already running
 app()->newClient();          // a fresh one on a fresh kernel
 app()->shutdown();
 app()->replace(ConfirmationSender::class, $double);   // see #[Replace]
@@ -380,7 +380,8 @@ tests/schema.sql is out of date with migrations/: run 'vendor/bin/phpspec symfon
 ```
 
 `symfony:schema` needs only PHP: it migrates the test database and reads the schema back, so `mysqldump` isn't
-required.
+required. A dump written another way works too. Without the hash, the run compares the migration versions the dump
+records with the files in `migrations/`, and names any that are missing on either side.
 
 If you don't want a dump, set `schema.source` to `migrations` or `orm` (`doctrine:schema:create`). Both are slower.
 
@@ -464,18 +465,29 @@ mysql:
     test: mysqladmin ping -h127.0.0.1 -p$$MYSQL_ROOT_PASSWORD --silent
 ```
 
-## Measuring a change: the bench (planned)
+## Measuring a change: the bench
 
 Single CI runs of the same commit vary by up to 1.6×, so don't judge a speed change by them. The bench reproduces the
-CI runner locally. It isn't written yet; this is what it will do:
+CI runner locally:
 
 ```bash
-vendor/bin/phpspec-symfony-bench --cpus=0,1 --runs=3
+COMPOSE_FILE=docker-compose.test.yml vendor/bin/phpspec-symfony-bench --cpus=0,1 --runs=5 -- \
+    php -d turbocov.branches=1 vendor/bin/phpspec run --parallel=4 --coverage-min=100 --coverage-min-branches=100
 ```
 
-- **CI's own stack**, with PHP, MySQL and Redis pinned to the same two cores. Pinning PHP alone gives optimistic numbers.
-- **No bind mount.** The code is copied into the container, because shared folders make every file read slower.
-- **CI's run, three times:** a cold cache, `--parallel=4` with branch coverage, and the gate. It reports the median.
+```
+run 1: 9.4s
+...
+median of 5: 9.4s
+```
+
+- **CI's own stack:** the compose files in `COMPOSE_FILE`, under a project of their own (`phpspec-bench`), so a
+  development stack is never touched. Every service, PHP, the database and the cache, is pinned to the same CPUs.
+  Pinning PHP alone gives optimistic numbers.
+- **No bind mount.** The code is copied into the PHP service, because shared folders make every file read slower. The
+  bench refuses a service whose working directory is mounted from the host, since the copy would write over your files.
+- **Cold, every run:** `var/cache/test` is removed before each run, and the median is printed last. The command
+  defaults to `vendor/bin/phpspec run --parallel=4`; a failing run stops the bench and shows its output.
 
 A change counts as faster only when its median beats the noise, about ±7%.
 
@@ -495,7 +507,12 @@ Bench medians on the reference suite, with branch coverage on:
 - **`DELETE`, not `TRUNCATE`:** on small tables, `TRUNCATE` took ~290 ms against ~2 ms for `DELETE`, and it is DDL,
   which ends the transaction.
 - **No counter resets:** `ALTER TABLE … AUTO_INCREMENT` takes 1.5–2.4 ms per table against 0.05 ms for a `DELETE`.
-- **No gain measured** from `--innodb-doublewrite=OFF`, `--performance-schema=OFF`, or Redis without snapshots.
+- **No gain measured** from `--innodb-doublewrite=OFF`, `--performance-schema=OFF`, Redis without snapshots, or
+  dama/doctrine-test-bundle's static metadata and query caches.
+
+On the same suite, moving from hand-written support code to the bridge's defaults kept the speed and deleted about 250
+lines of support code: the kernel helper, the browser, the cache warm-up, the worker databases and the seed helper. The bench medians, with branch coverage, over five runs each on two CPUs: 9.8 s by hand, 9.4 s with the
+bridge, inside the noise.
 
 ---
 
@@ -525,6 +542,8 @@ docker compose run --rm php php vendor/bin/phpspec run        # the bridge's own
 
 bin/app composer install                                      # the sample app in tests/app, the acceptance suite
 bin/app php vendor/bin/phpspec run --parallel=4
+bin/app php vendor/bin/phpspec run --config=phpspec.orm.yml   # the same, schema from the Doctrine mapping
+bin/app php vendor/bin/phpspec run --config=phpspec.migrations.yml
 ```
 
 ## Not in scope

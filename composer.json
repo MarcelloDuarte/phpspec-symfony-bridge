@@ -42,5 +42,8 @@
     "prefer-stable": true,
     "require-dev": {
         "phpspec/phpspec": "dev-bridge-poc as 9.1.0"
-    }
+    },
+    "bin": [
+        "bin/phpspec-symfony-bench"
+    ]
 }

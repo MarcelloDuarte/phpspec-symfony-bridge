@@ -51,6 +51,14 @@ describe('POST /events/{id}/bookings', function () {
         expect($response->json['seatsLeft'])->toBe(98);
     });
 
+    it('serves the first request from the kernel a helper already booted', function () {
+        $em = app()->em();
+
+        get('/events/7');
+
+        expect(app()->em())->toBe($em);
+    });
+
     it('reads ids rather than assuming them', function () {
         expect(id(Event::class, ['name' => 'PHP Day']))->toBe(7);
     });

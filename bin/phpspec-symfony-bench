@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Times a spec run the way a 2-CPU CI runner sees it, to tell a real speed change from noise.
+#
+#   COMPOSE_FILE=docker-compose.test.yml vendor/bin/phpspec-symfony-bench [--cpus=0,1] [--runs=3] [--service=php] \
+#       [-- <command, default: vendor/bin/phpspec run --parallel=4 --format=dot>]
+#
+# - Every service of the compose project (PHP, the database, the cache) is pinned to the same CPUs: capping PHP alone
+#   leaves the database free and makes the numbers optimistic.
+# - The code is copied into the PHP container rather than bind-mounted: a shared folder slows every file read. The
+#   service's working directory must not be a mount, so the copy never writes over the host.
+# - Each run starts from a cold var/cache/test. The median of the runs is printed last; a change counts as faster only
+#   when its median beats the run-to-run noise.
+set -euo pipefail
+
+cpus=0,1
+runs=3
+service=php
+command=(vendor/bin/phpspec run --parallel=4 --format=dot)
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --cpus=*) cpus=${1#*=} ;;
+        --runs=*) runs=${1#*=} ;;
+        --service=*) service=${1#*=} ;;
+        --) shift; command=("$@"); break ;;
+        *) echo "Unknown option $1" >&2; exit 2 ;;
+    esac
+    shift
+done
+
+export COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-phpspec-bench}
+scratch=$(mktemp -d)
+compose() { docker compose "$@"; }
+trap 'compose down -v --remove-orphans >/dev/null 2>&1 || true; rm -rf "$scratch"' EXIT
+
+{
+    echo 'services:'
+    for name in $(compose config --services); do
+        printf '  %s:\n    cpuset: "%s"\n' "$name" "$cpus"
+        # The bench runs its commands in the PHP service with exec: it only has to stay up.
+        [ "$name" = "$service" ] && printf '    command: ["sleep", "infinity"]\n'
+    done
+} > "$scratch/cpus.yml"
+export COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.yml}:$scratch/cpus.yml"
+
+compose up -d --wait >&2
+workdir=$(compose exec -T "$service" pwd | tr -d '\r')
+# Any mount the working directory sits in, other than the container's own root.
+if compose exec -T "$service" awk -v dir="$workdir" '$2 != "/" && (dir == $2 || index(dir, $2 "/") == 1) { found = 1 } END { exit !found }' /proc/mounts; then
+    echo "$workdir is mounted from the host in $service: use a compose file that bakes the code in, so the copy cannot write over the host." >&2
+    exit 1
+fi
+# COPYFILE_DISABLE: macOS tar would add an AppleDouble ._ file beside every file.
+COPYFILE_DISABLE=1 tar -c --no-xattrs --exclude=./.git --exclude=./var . | compose exec -T "$service" tar -x -C "$workdir"
+
+cat > "$scratch/run.sh" <<'EOF'
+rm -rf var/cache/test
+start=$(php -r 'echo microtime(true);')
+"$@" > /tmp/phpspec-bench.log 2>&1 || { tail -40 /tmp/phpspec-bench.log >&2; exit 1; }
+php -r 'printf("%.1f\n", microtime(true) - (float) $argv[1]);' "$start"
+EOF
+
+times=()
+for run in $(seq "$runs"); do
+    seconds=$(compose exec -T "$service" sh -s -- "${command[@]}" < "$scratch/run.sh" | tr -d '\r')
+    echo "run $run: ${seconds}s" >&2
+    times+=("$seconds")
+done
+
+median=$(printf '%s\n' "${times[@]}" | sort -n | awk '{ t[NR] = $1 } END { print (NR % 2) ? t[(NR + 1) / 2] : (t[NR / 2] + t[NR / 2 + 1]) / 2 }')
+echo "median of $runs: ${median}s"

@@ -1,0 +1,9 @@
+# The acceptance suite with the database built from the migrations, not the dump: bin/app php vendor/bin/phpspec run --config=phpspec.migrations.yml
+spec_path: spec
+src_path: src
+extensions:
+  symfony:
+    kernel: App\Kernel
+    database:
+      schema:
+        source: migrations

@@ -107,6 +107,7 @@ final class Database
             } catch (Throwable $e) {
                 $this->app->endExample();
                 StaticDriver::rollBackAndReleaseSavepoint();
+                $this->releaseLocks();
 
                 throw $e;
             } finally {
@@ -117,6 +118,7 @@ final class Database
         afterAll(function (): void {
             StaticDriver::rollBackAndReleaseSavepoint();
             StaticDriver::rollBackAndReleaseSavepoint();
+            $this->releaseLocks();
             $this->app->endExample();
         });
     }
@@ -137,6 +139,7 @@ final class Database
             if (StaticDriver::getSavepointLevel() > 0) {
                 throw new LogicException("isolation('reset') cannot sit inside a seed(): the seed is rolled back, never committed.");
             }
+            $this->releaseLocks();
             $this->resetting++;
         });
 
@@ -210,9 +213,7 @@ final class Database
         }
         $schema = (string) file_get_contents($file);
 
-        if (preg_match('/^-- migrations: (\w+)$/m', $schema, $hash) === 1 && $hash[1] !== $this->migrationsHash()) {
-            throw new RuntimeException(sprintf("%s is out of date with %s/: run 'vendor/bin/phpspec symfony:schema'.", $file, $this->settings->migrations));
-        }
+        $this->refuseStale($file, $schema);
 
         $loaded = sha1($schema);
         if ($this->loadedFrom($server, $database) === $loaded) {
@@ -229,6 +230,39 @@ final class Database
         // A multi-statement query reports an error only when its result is read.
         while ($statement !== false && $statement->nextRowset());
         $pdo->exec(sprintf("CREATE TABLE `%s` (dump CHAR(40) NOT NULL); INSERT INTO `%1\$s` VALUES ('%s')", self::LOADED_TABLE, $loaded));
+    }
+
+    /**
+     * A dump symfony:schema wrote holds the hash of the migrations it ran; one another tool wrote is checked by the
+     * migration versions it records against the migration files.
+     */
+    private function refuseStale(string $file, string $schema): void
+    {
+        if (preg_match('/^-- migrations: (\w+)$/m', $schema, $hash) === 1) {
+            if ($hash[1] !== $this->migrationsHash()) {
+                throw new RuntimeException(sprintf("%s is out of date with %s/: run 'vendor/bin/phpspec symfony:schema'.", $file, $this->settings->migrations));
+            }
+
+            return;
+        }
+
+        if (!is_dir($this->settings->migrations)) {
+            return;
+        }
+        preg_match_all('/\\\\(Version\w+)\'/', $schema, $held);
+        $files = array_map(static fn(string $path): string => basename($path, '.php'), glob($this->settings->migrations . '/Version*.php') ?: []);
+        $missing = array_diff($files, $held[1]);
+        $gone = array_diff($held[1], $files);
+
+        if ($missing !== [] || $gone !== []) {
+            throw new RuntimeException(sprintf(
+                '%s is out of date with %s/ (missing: %s; no longer there: %s): regenerate it.',
+                $file,
+                $this->settings->migrations,
+                implode(', ', $missing) ?: 'none',
+                implode(', ', $gone) ?: 'none',
+            ));
+        }
     }
 
     private function createFromMapping(Connection $server, string $database): void
@@ -298,6 +332,18 @@ final class Database
         sort($files);
 
         return sha1(implode("\n", array_map(static fn(string $file): string => basename($file) . ':' . sha1_file($file), $files ?: [])));
+    }
+
+    /**
+     * Outside every seed, ends the static transaction and opens a fresh one. InnoDB keeps the row locks taken after a
+     * savepoint when it rolls back to it, so only a full rollback frees them for another connection.
+     */
+    private function releaseLocks(): void
+    {
+        if (StaticDriver::getSavepointLevel() === 0 && StaticDriver::isKeepStaticConnections()) {
+            StaticDriver::rollBack();
+            StaticDriver::beginTransaction();
+        }
     }
 
     private function static(bool $keep): void

@@ -1,0 +1,9 @@
+# The acceptance suite with the database built from the Doctrine mapping, not the dump: bin/app php vendor/bin/phpspec run --config=phpspec.orm.yml
+spec_path: spec
+src_path: src
+extensions:
+  symfony:
+    kernel: App\Kernel
+    database:
+      schema:
+        source: orm
