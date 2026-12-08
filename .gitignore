@@ -1,0 +1,4 @@
+/vendor/
+/composer.lock
+/tests/app/var/
+/tests/app/vendor/

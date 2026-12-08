@@ -1,0 +1,12 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  App\:
+    resource: '../src/'
+    exclude: ['../src/Entity/', '../src/Kernel.php']
+
+  App\Booking\ConfirmationSender:
+    class: App\Booking\HttpConfirmationSender
+    arguments: ['%env(CONFIRMATIONS_URL)%']

@@ -1,0 +1,5 @@
+spec_path: spec
+src_path: src
+extensions:
+  disabled:
+    - symfony/phpspec-bridge

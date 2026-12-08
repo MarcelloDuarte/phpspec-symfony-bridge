@@ -1,0 +1,19 @@
+doctrine:
+  dbal:
+    url: '%env(resolve:DATABASE_URL)%'
+  orm:
+    naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+    mappings:
+      App:
+        type: attribute
+        dir: '%kernel.project_dir%/src/Entity'
+        prefix: 'App\Entity'
+
+when@test:
+  doctrine:
+    dbal:
+      # One database per --parallel worker: app_test1, app_test2, ...
+      dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+    orm:
+      # Proxies are written once, before the workers start, and never rewritten.
+      auto_generate_proxy_classes: !php/const Doctrine\ORM\Proxy\ProxyFactory::AUTOGENERATE_FILE_NOT_EXISTS

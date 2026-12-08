@@ -1,0 +1,5 @@
+spec_path: spec
+src_path: src
+extensions:
+  symfony:
+    kernel: App\Kernel

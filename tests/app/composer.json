@@ -1,0 +1,53 @@
+{
+    "name": "symfony/phpspec-bridge-sample-app",
+    "description": "The bridge's acceptance suite: a small Symfony app specified with phpspec",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3",
+        "doctrine/doctrine-bundle": "^2.13",
+        "doctrine/doctrine-migrations-bundle": "^3.4",
+        "doctrine/orm": "^3.3",
+        "symfony/dotenv": "^7.4",
+        "symfony/framework-bundle": "^7.4",
+        "symfony/var-exporter": "^7.4",
+        "symfony/yaml": "^7.4"
+    },
+    "require-dev": {
+        "symfony/phpspec-bridge": "*@dev",
+        "phpspec/phpspec": "dev-bridge-poc as 9.1.0",
+        "dama/doctrine-test-bundle": "^8.2",
+        "symfony/browser-kit": "^7.4"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../..",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../../phpspec",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Spec\\": "spec/"
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,46 @@
+{
+    "name": "symfony/phpspec-bridge",
+    "description": "Fast, isolated phpspec specs for Symfony and Doctrine applications",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3",
+        "phpspec/phpspec": "^9.1",
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/browser-kit": "^7.4 || ^8.0",
+        "symfony/dotenv": "^7.4 || ^8.0",
+        "doctrine/doctrine-bundle": "^2.11",
+        "doctrine/orm": "^2.20 || ^3.3",
+        "dama/doctrine-test-bundle": "^8.2",
+        "symfony/filesystem": "^7.4 || ^8.0"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../phpspec",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Symfony\\Bridge\\PhpSpec\\": "src/"
+        },
+        "files": [
+            "src/functions.php"
+        ]
+    },
+    "extra": {
+        "phpspec": {
+            "extensions": [
+                "Symfony\\Bridge\\PhpSpec\\Extension"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "require-dev": {
+        "phpspec/phpspec": "dev-bridge-poc as 9.1.0"
+    }
+}
