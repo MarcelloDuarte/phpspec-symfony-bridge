@@ -140,6 +140,7 @@ phpspec's browser DSL runs in process against the test kernel:
 $response = post('/events/7/bookings', [
     'json'       => ['seats' => 2],
     'headers'    => ['Authorization' => "Bearer $token"],
+    'query'      => ['source' => 'partner'],        // the URL's query string, whatever the method
     'parameters' => ['locale' => 'en'],             // form fields
     'files'      => ['badge' => $upload],
     'server'     => ['REMOTE_ADDR' => '10.0.0.1'],   // raw $_SERVER keys

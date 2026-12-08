@@ -28,7 +28,7 @@ final readonly class EventController
             return new JsonResponse(['error' => $e->getMessage()], 409);
         }
 
-        return new JsonResponse(['booking' => $booking->id(), 'seatsLeft' => $event->seatsLeft()], 201);
+        return new JsonResponse(['booking' => $booking->id(), 'seatsLeft' => $event->seatsLeft(), 'source' => $request->query->get('source')], 201);
     }
 
     #[Route('/events/{id}', methods: ['GET'])]

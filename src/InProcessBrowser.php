@@ -9,8 +9,8 @@ use PhpSpec\Browser\Response;
  * Puts the Symfony kernel behind phpspec's visit()/get()/post()/...: requests run in process, so services replaced in
  * the container answer them.
  *
- * Options, beside phpspec's json, body and headers: parameters (form or query fields), files, and server (raw $_SERVER
- * keys such as REMOTE_ADDR).
+ * Options, beside phpspec's json, body and headers: query (added to the URL's query string, whatever the method),
+ * parameters (form fields, or query fields of a GET), files, and server (raw $_SERVER keys such as REMOTE_ADDR).
  */
 final readonly class InProcessBrowser implements Browser
 {
@@ -29,6 +29,10 @@ final readonly class InProcessBrowser implements Browser
             $content = json_encode($options['json'], JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION);
             $server['CONTENT_TYPE'] ??= 'application/json';
             $server['HTTP_ACCEPT'] ??= 'application/json';
+        }
+
+        if (isset($options['query'])) {
+            $url .= (str_contains($url, '?') ? '&' : '?') . http_build_query($options['query']);
         }
 
         $client = $this->app->beforeRequest();

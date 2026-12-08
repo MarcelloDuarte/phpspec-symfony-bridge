@@ -39,6 +39,12 @@ describe('POST /events/{id}/bookings', function () {
         expect($helper->confirmationsUrl)->toBe('https://mail.example.com');
     });
 
+    it('adds the query option to the URL of a POST', function () {
+        $response = post('/events/7/bookings', ['json' => ['seats' => 1, 'reference' => 'ref-q'], 'query' => ['source' => 'partner']]);
+
+        expect($response->json['source'])->toBe('partner');
+    });
+
     it('takes request options on a GET', function () {
         expect(get('/events/7', ['headers' => ['X-Via' => 'spec']])->json['via'])->toBe('spec');
     });
