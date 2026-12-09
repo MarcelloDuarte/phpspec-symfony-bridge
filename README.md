@@ -17,9 +17,6 @@ Every default comes from measuring a real suite: about 2,600 examples with a 100
 runner. That suite went from 123 s to 69 s with nothing but the defaults below. [Why the defaults](#why-the-defaults)
 gives the numbers.
 
-> **Status: in development.** Everything below is implemented, and a 2,700-example Symfony suite runs on it. The
-> bridge needs phpspec 9.1, which isn't released yet; see [What this needs from phpspec](#what-this-needs-from-phpspec).
-
 ---
 
 ## Installation
@@ -57,7 +54,8 @@ when@test:
 
 `framework.test: true` must be on in the test environment, as Symfony's recipe sets it.
 
-Requirements: PHP 8.3+, phpspec 9, Symfony 7.4+, Doctrine ORM 3 with DBAL 4, and MySQL 8.
+Requirements: PHP 8.3+, phpspec 9.1+, Symfony 7.4+, Doctrine ORM 2.20 or 3 (DBAL 3 or 4), and MySQL 8. Services that
+follow kernel reboots (see [Real services](#real-services)) need PHP 8.4.
 
 ---
 
@@ -520,9 +518,10 @@ bridge, inside the noise.
 
 ---
 
-## What this needs from phpspec
+## What it uses from phpspec
 
-These additions to phpspec 9 are documented in phpspec's `docs/extensions.md`, `docs/browser.md` and `docs/cli.md`:
+phpspec 9.1 added these for the bridge; they are documented in phpspec's `docs/extensions.md`, `docs/browser.md` and
+`docs/cli.md`:
 
 | phpspec addition | What the bridge uses it for |
 |---|---|
@@ -537,8 +536,7 @@ worker starts. That's where the cache warm-up happens.
 
 ## Developing the bridge
 
-The host needs only Docker. `docker-compose.yml` builds a PHP image and starts MySQL on tmpfs. It mounts the parent
-folder, so the phpspec checkout next to this one is the phpspec the bridge is built against.
+The host needs only Docker. `docker-compose.yml` builds a PHP image and starts MySQL on tmpfs.
 
 ```bash
 docker compose run --rm php composer install
