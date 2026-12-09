@@ -1,12 +1,11 @@
-# Development stack: the host has no PHP. Mounts the parent folder so the phpspec checkout next to this one is the
-# phpspec the bridge is built against. Run: docker compose run --rm php <command>
+# Development stack: the host needs no PHP. Run: docker compose run --rm php <command>
 services:
   php:
     build: docker
     image: phpspec-bridge-php
-    working_dir: /work/phpspec-bridge
+    working_dir: /work
     volumes:
-      - ..:/work
+      - .:/work
     environment:
       DATABASE_URL: mysql://root:root@mysql:3306/app?serverVersion=8.4
     depends_on:

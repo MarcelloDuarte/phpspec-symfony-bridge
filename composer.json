@@ -14,15 +14,6 @@
         "dama/doctrine-test-bundle": "^8.2",
         "symfony/filesystem": "^7.4 || ^8.0"
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../phpspec",
-            "options": {
-                "symlink": true
-            }
-        }
-    ],
     "autoload": {
         "psr-4": {
             "PhpSpec\\Symfony\\": "src/"
@@ -40,9 +31,6 @@
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
-    "require-dev": {
-        "phpspec/phpspec": "dev-main as 9.1.0"
-    },
     "bin": [
         "bin/phpspec-symfony-bench"
     ]

@@ -15,7 +15,7 @@
     },
     "require-dev": {
         "phpspec/symfony-bridge": "*@dev",
-        "phpspec/phpspec": "dev-main as 9.1.0",
+        "phpspec/phpspec": "^9.1",
         "dama/doctrine-test-bundle": "^8.2",
         "symfony/browser-kit": "^7.4"
     },
@@ -23,13 +23,6 @@
         {
             "type": "path",
             "url": "../..",
-            "options": {
-                "symlink": true
-            }
-        },
-        {
-            "type": "path",
-            "url": "../../../phpspec",
             "options": {
                 "symlink": true
             }
