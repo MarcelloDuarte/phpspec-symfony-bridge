@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a34de94e587db853ef41430437da06a5",
+    "content-hash": "41546a58bf1a4b1c49771587e4cad275",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -4145,11 +4145,17 @@
         },
         {
             "name": "phpspec/phpspec",
-            "version": "dev-main",
+            "version": "9.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/phpspec/phpspec.git",
+                "reference": "ad11a30a280816fbebdb4d2709902c0c4968fc19"
+            },
             "dist": {
-                "type": "path",
-                "url": "../../../phpspec",
-                "reference": "eb0733b877bb4f9abe374f7b79f2b8870777c7d5"
+                "type": "zip",
+                "url": "https://api.github.com/repos/phpspec/phpspec/zipball/ad11a30a280816fbebdb4d2709902c0c4968fc19",
+                "reference": "ad11a30a280816fbebdb4d2709902c0c4968fc19",
+                "shasum": ""
             },
             "require": {
                 "cucumber/gherkin": "^39.0",
@@ -4205,20 +4211,21 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "9.0.x-dev"
+                    "dev-main": "9.1.x-dev"
                 }
             },
             "autoload": {
-                "psr-0": {
-                    "PhpSpec": "src/"
-                },
                 "files": [
                     "src/PhpSpec/functions.php",
                     "src/PhpSpec/Mock/functions.php",
                     "src/PhpSpec/StoryBDD/functions.php",
                     "src/PhpSpec/Browser/functions.php"
-                ]
+                ],
+                "psr-0": {
+                    "PhpSpec": "src/"
+                }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -4248,10 +4255,12 @@
                 "testing",
                 "tests"
             ],
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
+            "support": {
+                "issues": "https://github.com/phpspec/phpspec/issues",
+                "source": "https://github.com/phpspec/phpspec/tree/9.1.0"
+            },
+            "time": "2026-12-09T08:02:30+00:00",
+            "published-time": "2026-12-09T08:05:06+00:00"
         },
         {
             "name": "phpspec/symfony-bridge",
@@ -4259,7 +4268,7 @@
             "dist": {
                 "type": "path",
                 "url": "../..",
-                "reference": "a3324e0a3f7db04475c376106f4289c1024e760c"
+                "reference": "1eee22be2956b19a1a4b74ef528fb9729a1632f2"
             },
             "require": {
                 "dama/doctrine-test-bundle": "^8.2",
@@ -4271,9 +4280,6 @@
                 "symfony/dotenv": "^7.4 || ^8.0",
                 "symfony/filesystem": "^7.4 || ^8.0",
                 "symfony/framework-bundle": "^7.4 || ^8.0"
-            },
-            "require-dev": {
-                "phpspec/phpspec": "dev-main as 9.1.0"
             },
             "bin": [
                 "bin/phpspec-symfony-bench"
@@ -4450,17 +4456,9 @@
             "published-time": "2026-11-28T12:12:04+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "phpspec/phpspec",
-            "version": "dev-main",
-            "alias": "9.1.0",
-            "alias_normalized": "9.1.0.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "dev",
     "stability-flags": {
-        "phpspec/phpspec": 20,
         "phpspec/symfony-bridge": 20
     },
     "prefer-stable": true,
